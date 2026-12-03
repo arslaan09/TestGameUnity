@@ -9,7 +9,7 @@ namespace StandingWave.Gameplay
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class WaveSurfaceView : MonoBehaviour
     {
-        [SerializeField] float heightNorm = 3.5f;   // metres mapped to the full colour ramp
+        [SerializeField] float heightNorm = 2.0f;   // metres mapped to the full colour ramp
         [SerializeField] float velocityNorm = 14f;
         [SerializeField] float energyNorm = 60f;
         [SerializeField] float displayScale = 1f;

@@ -65,11 +65,13 @@ Shader "StandingWave/WaveSurface"
 
             half3 Ramp(half t)
             {
-                // t: 0 deep trough .. 0.5 flat .. 1 high crest
-                half3 c = lerp(_Trough.rgb, _Mid.rgb, saturate(t * 2.0));
-                half crest = saturate((t - 0.5) * 2.0);
-                c = lerp(c, _Crest.rgb, saturate(crest * 1.6));
-                c = lerp(c, _White.rgb, saturate((crest - 0.55) * 2.2));
+                // t: 0 deep trough .. 0.5 flat floor .. 1 high crest. The idle floor stays deep indigo;
+                // colour only blooms where the field is displaced.
+                half3 c = _Trough.rgb * lerp(0.28, 0.7, saturate(t * 2.0));
+                half up = saturate((t - 0.5) * 2.0);
+                c = lerp(c, _Mid.rgb, saturate(up * 2.2));
+                c = lerp(c, _Crest.rgb, saturate((up - 0.35) * 2.2));
+                c = lerp(c, _White.rgb, saturate((up - 0.75) * 4.0));
                 return c;
             }
 
@@ -86,7 +88,7 @@ Shader "StandingWave/WaveSurface"
                 float2 g = IN.positionWS.xz / _GridSize;
                 float2 d = abs(frac(g - 0.5) - 0.5) / fwidth(g);
                 float line1 = 1.0 - saturate(min(d.x, d.y) / (_GridWidth * 40.0));
-                col += _GridColor.rgb * line1 * (0.25 + energy * _GridGlow * 3.0);
+                col += _GridColor.rgb * line1 * (0.10 + energy * _GridGlow * 3.0);
 
                 // crest rim + faint sky reflection
                 half fres = pow(1.0 - saturate(dot(n, v)), _RimPower);
