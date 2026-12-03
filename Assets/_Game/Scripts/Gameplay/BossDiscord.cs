@@ -33,15 +33,19 @@ namespace StandingWave.Gameplay
         void Build()
         {
             Color c = s.EnemyColor;
-            var mat = MaterialLib.Glow(c, 1.5f, Color.white);
+            var mat = MaterialLib.Lit(Color.Lerp(s.Palette.Mid, s.Palette.Trough, 0.34f), 0.78f, 0.4f);
             core = new GameObject("Core").transform; core.SetParent(transform, false);
             core.gameObject.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Octahedron();
             core.gameObject.AddComponent<MeshRenderer>().sharedMaterial = mat;
             core.localScale = new Vector3(2.6f, 3.4f, 2.6f);
+            var coreLight = new GameObject("ResonanceCore").transform; coreLight.SetParent(core, false);
+            coreLight.localScale = new Vector3(0.36f, 0.36f, 0.36f);
+            coreLight.gameObject.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Sphere();
+            coreLight.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(c, 0.82f, s.Palette.White);
             shield = new GameObject("Shield").transform; shield.SetParent(transform, false);
             shield.gameObject.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Torus(2.6f, 0.12f, 36, 6);
-            shield.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(new Color(0.4f, 1f, 1f), 2.4f, Color.white);
-            var shMat = MaterialLib.Glow(c * 0.6f, 1.3f, c);
+            shield.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(s.TunerColor, 0.9f, s.Palette.White);
+            var shMat = MaterialLib.Lit(Color.Lerp(s.Palette.Mid, c, 0.28f), 0.72f, 0.38f, c * 0.08f);
             for (int i = 0; i < ShardCount; i++)
             {
                 var g = new GameObject("Shard" + i); g.transform.SetParent(transform, false);
@@ -136,7 +140,7 @@ namespace StandingWave.Gameplay
         {
             p2Done = true;
             s.Audio.PlaySfx(Sfx.Boss, 0.8f, 1.2f); s.Feel.AddTrauma(0.8f);
-            s.Popup(Pos + Vector3.up * 3f, "PHASE II", new Color(1f, 0.6f, 0.3f));
+            s.Popup(Pos + Vector3.up * 3f, "PHASE II", s.Palette.Crest);
             foreach (var sx in new[] { -13f, 13f }) foreach (var sz in new[] { -13f, 13f }) s.Arena.AddPillar(sx, sz, 2f);
             s.Flow.Invalidate();
         }
@@ -145,7 +149,7 @@ namespace StandingWave.Gameplay
         {
             p3Done = true;
             s.Audio.PlaySfx(Sfx.Boss, 0.8f, 1.5f); s.Feel.AddTrauma(1f);
-            s.Popup(Pos + Vector3.up * 3f, "PHASE III", new Color(1f, 0.3f, 0.3f));
+            s.Popup(Pos + Vector3.up * 3f, "PHASE III", s.Palette.Enemy);
             s.Controller.SetTempo(MovementTable.Bpm(MovementTable.All[9]) * 1.15);
             float h = s.Field.Half - 4f;
             s.Field.AddDriver(-h, -h, 0.8f, 0.9f, 600f); s.Field.AddDriver(h, h, 0.95f, 0.9f, 600f);
@@ -160,7 +164,7 @@ namespace StandingWave.Gameplay
             s.Audio.PlaySfx(Sfx.Win, 1f);
             s.Field.AddRing(Pos.x, Pos.z, 3f, 1.4f, 3f);
             s.Vfx.Burst(Pos, s.EnemyColor, 160, 14f, 0.6f, 1.4f);
-            s.Vfx.Burst(Pos, Color.white, 80, 9f, 0.5f, 1.2f);
+            s.Vfx.Burst(Pos, s.Palette.White, 80, 9f, 0.5f, 1.2f);
             s.Enemies.ClearAll(); s.Orbs.ClearAll();
             gameObject.SetActive(false);
         }

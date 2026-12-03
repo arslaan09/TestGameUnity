@@ -29,10 +29,13 @@ namespace StandingWave.UI
             var save = AppServices.Save;
             SettingsApplier.Apply(save.settings);
             var pal = PaletteDef.All[Mathf.Clamp(save.palette, 0, PaletteDef.All.Length - 1)];
+            UIKit.ApplyPalette(pal);
             cam = Camera.main != null ? Camera.main : new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
-            WorldSetup.SetupCamera(cam, pal); WorldSetup.Lights(); WorldSetup.MakeProfile();
+            WorldSetup.SetupCamera(cam, pal); WorldSetup.Lights(pal); WorldSetup.MakeProfile();
             field = new WaveField(WaveParams.Default);
-            view = WorldSetup.Surface(new GameObject("Backdrop").transform, field, pal);
+            var backdrop = new GameObject("Backdrop").transform;
+            WorldSetup.BuildEnvironment(backdrop, pal);
+            view = WorldSetup.Surface(backdrop, field, pal);
             EventBus.Clear();
             canvas = UIKit.MakeCanvas("MenuUI", 10, transform);
             UIKit.EnsureEventSystem();
@@ -67,21 +70,18 @@ namespace StandingWave.UI
             var root = UIKit.Rect(canvas.transform, "Main", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             main = root.gameObject;
             var top = new Vector2(0.5f, 1);
-            UISkin.Picture(root, "Vig", UISkin.Vignette, new Color(0.02f, 0.01f, 0.08f, 0.85f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).preserveAspect = false;
-            var glow = UISkin.Picture(root, "TitleGlow", UISkin.Glow, new Color(0.55f, 0.3f, 1f, 0.35f), top, top, new Vector2(-760, -330), new Vector2(760, -40));
+            UISkin.Picture(root, "Vig", UISkin.Vignette, new Color(0.03f, 0.05f, 0.06f, 0.75f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).preserveAspect = false;
+            var glow = UISkin.Picture(root, "TitleGlow", UISkin.Glow, new Color(UIKit.Accent.r, UIKit.Accent.g, UIKit.Accent.b, 0.16f), top, top, new Vector2(-620, -310), new Vector2(620, -30));
             glow.gameObject.AddComponent<UiPulse>().Speed = 1.4f;
-            void Title(string text, Color c, Vector2 off)
-            {
-                var t = UIKit.Label(root, text, 124, c, TextAnchor.MiddleCenter, top, top, new Vector2(-960, -250) + off, new Vector2(960, -80) + off);
-                t.fontStyle = FontStyle.Bold; t.GetComponent<Shadow>().effectColor = new Color(0, 0, 0, 0f);
-            }
-            Title("STANDING WAVE", new Color(0.36f, 1f, 0.94f, 0.55f), new Vector2(-5, 4));
-            Title("STANDING WAVE", new Color(1f, 0.31f, 0.85f, 0.55f), new Vector2(5, -4));
-            Title("STANDING WAVE", Color.white, Vector2.zero);
-            var wave = UIKit.Rect(root, "TitleWave", top, top, new Vector2(-520, -290), new Vector2(520, -240)).gameObject.AddComponent<WaveLineGraphic>();
-            wave.raycastTarget = false; wave.Amplitude = 20; wave.Thickness = 3f;
-            UIKit.Label(root, "PLAY THE ARENA LIKE AN INSTRUMENT", 26, UIKit.Accent, TextAnchor.MiddleCenter, top, top, new Vector2(-600, -345), new Vector2(600, -305));
-            var col = UIKit.Column(root, "Buttons", new Vector2(0.5f, 0.31f), new Vector2(560, 560), 10f, new Color(0.04f, 0.06f, 0.18f, 0.7f));
+            var eyebrow = UIKit.Label(root, "RESONANCE RESEARCH  /  CONTAINMENT FACILITY 07", 18, UIKit.Signal, TextAnchor.MiddleCenter, top, top, new Vector2(-640, -142), new Vector2(640, -104));
+            eyebrow.fontStyle = FontStyle.Bold;
+            var title = UIKit.Label(root, "STANDING WAVE", 92, UIKit.Ink, TextAnchor.MiddleCenter, top, top, new Vector2(-720, -246), new Vector2(720, -150));
+            title.fontStyle = FontStyle.Bold;
+            title.GetComponent<Shadow>().effectColor = new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.72f);
+            var wave = UIKit.Rect(root, "TitleWave", top, top, new Vector2(-380, -274), new Vector2(380, -266)).gameObject.AddComponent<WaveLineGraphic>();
+            wave.raycastTarget = false; wave.Amplitude = 5; wave.Thickness = 1.4f; wave.Left = UIKit.Signal; wave.Right = UIKit.Accent;
+            UIKit.Label(root, "THE FLOOR IS THE WEAPON. SHAPE THE WAVE. SURVIVE THE BREACH.", 19, UIKit.Ink, TextAnchor.MiddleCenter, top, top, new Vector2(-700, -322), new Vector2(700, -286));
+            var col = UIKit.Column(root, "Buttons", new Vector2(0.5f, 0.4f), new Vector2(560, 480), 10f, UIKit.Panel);
             var play = UIKit.Btn(col, "Play", () => StartRun(false));
             seedInput = UIKit.Input(col, "seed (optional: number or word)");
             UIKit.Btn(col, "Daily Seed  (" + DateTime.UtcNow.ToString("yyyy-MM-dd") + ")", () => StartRun(true));
@@ -90,10 +90,10 @@ namespace StandingWave.UI
             UIKit.Btn(col, "Studio  (" + save.shards + " shards)", () => BuildStudio());
             UIKit.Btn(col, "Settings", () => { main.SetActive(false); settings = SettingsPanel.Build(canvas.transform, () => { Destroy(settings); main.SetActive(true); UIKit.Select(play.gameObject); }); });
             UIKit.Btn(col, "Quit", () => Application.Quit());
-            UIKit.Label(root, $"Best score {save.bestScore:N0}   Best movement {save.bestMovement}/10   Wins {save.wins}   Runs {save.runs}", 24, UIKit.Ink, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-800, 70), new Vector2(800, 110));
-            UIKit.Label(root, "v" + Application.version + "  -  no data collected", 18, new Color(1, 1, 1, 0.5f), TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero, new Vector2(20, 10), new Vector2(600, 40));
+            UIKit.Label(root, $"CAREER RECORD   {save.bestScore:N0}   /   MOVEMENT {save.bestMovement}/10   /   {save.wins} WINS   /   {save.runs} RUNS", 18, UIKit.Ink, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-800, 70), new Vector2(800, 110));
+            UIKit.Label(root, "v" + Application.version + "  /  NO DATA COLLECTED", 15, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.55f), TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero, new Vector2(24, 12), new Vector2(600, 38));
             if (save.dailyDate == DateTime.UtcNow.ToString("yyyy-MM-dd") && save.dailyBest > 0)
-                UIKit.Label(root, $"Today's daily: {save.dailyBest:N0}  (Movement {save.dailyMovement})", 22, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-600, 120), new Vector2(600, 156));
+                UIKit.Label(root, $"Today's daily: {save.dailyBest:N0}  (Movement {save.dailyMovement})", 22, UIKit.Accent, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-600, 120), new Vector2(600, 156));
             UIKit.Select(play.gameObject);
             UiFade.Create(canvas.transform);
         }
@@ -123,7 +123,8 @@ namespace StandingWave.UI
             var root = UIKit.Rect(canvas.transform, "Studio", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             studio = root.gameObject;
             var col = UIKit.Column(root, "Col", new Vector2(0.5f, 0.5f), new Vector2(940, 1040), 6f, UIKit.Panel);
-            UIKit.Line(col, $"THE STUDIO     <color=#FFD94D>{save.shards} shards</color>", 40, UIKit.Accent, TextAnchor.MiddleCenter, 56).supportRichText = true;
+            string accentHex = ColorUtility.ToHtmlStringRGB(UIKit.Accent);
+            UIKit.Line(col, $"THE STUDIO     <color=#{accentHex}>{save.shards} shards</color>", 40, UIKit.Accent, TextAnchor.MiddleCenter, 56).supportRichText = true;
             UIKit.Line(col, "PALETTES", 26, UIKit.Ink, TextAnchor.MiddleCenter, 34);
             for (int i = 1; i < PaletteDef.All.Length; i++)
             {

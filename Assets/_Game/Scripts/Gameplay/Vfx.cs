@@ -1,3 +1,4 @@
+using StandingWave.Core;
 using UnityEngine;
 
 namespace StandingWave.Gameplay
@@ -9,14 +10,14 @@ namespace StandingWave.Gameplay
         ParticleSystem motes;
         ParticleSystem.EmitParams ep;
 
-        public void Init()
+        public void Init(PaletteDef palette)
         {
             ps = Make("Vfx", 3000, false);
             motes = Make("Motes", 400, true);
             var em = motes.emission; em.enabled = true; em.rateOverTime = 14f;
             var sh = motes.shape; sh.enabled = true; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(60, 8, 60); sh.position = new Vector3(0, 6, 0);
             var m = motes.main; m.startLifetime = 9f; m.startSpeed = 0.25f; m.startSize = 0.18f;
-            m.startColor = new Color(0.6f, 0.65f, 1f, 0.5f); m.loop = true; m.prewarm = true;
+            m.startColor = new Color(palette.Tuner.r / 255f, palette.Tuner.g / 255f, palette.Tuner.b / 255f, 0.18f); m.loop = true; m.prewarm = true;
             motes.Play();
         }
 

@@ -21,14 +21,15 @@ namespace StandingWave.Gameplay
             var go = new GameObject("Solids");
             go.transform.SetParent(root, false);
             solidMf = go.AddComponent<MeshFilter>();
-            go.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(wallColor, 1.0f, new Color(0.9f, 0.4f, 1f));
+            go.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Lit(wallColor, 0.72f, 0.36f);
             BuildRim();
         }
 
         void BuildRim()
         {
             float h = f.Half, t = 0.5f;
-            var mat = MaterialLib.Glow(tint * 0.8f, 1f, new Color(0.5f, 0.6f, 1f));
+            var mat = MaterialLib.Lit(tint * 0.62f, 0.68f, 0.34f);
+            var edge = MaterialLib.Lit(Color.Lerp(tint, tint * 1.45f, 0.3f), 0.72f, 0.52f);
             void Seg(string n, Vector3 pos, Vector3 scale)
             {
                 var g = new GameObject(n); g.transform.SetParent(root, false);
@@ -36,10 +37,21 @@ namespace StandingWave.Gameplay
                 g.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Cube();
                 g.AddComponent<MeshRenderer>().sharedMaterial = mat;
             }
+            void Strip(string n, Vector3 pos, Vector3 scale)
+            {
+                var g = new GameObject(n); g.transform.SetParent(root, false);
+                g.transform.localPosition = pos; g.transform.localScale = scale;
+                g.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Cube();
+                g.AddComponent<MeshRenderer>().sharedMaterial = edge;
+            }
             Seg("RimN", new Vector3(0, 0.3f, h + t * 0.5f), new Vector3(f.ArenaSize + 2 * t, 1.2f, t));
             Seg("RimS", new Vector3(0, 0.3f, -h - t * 0.5f), new Vector3(f.ArenaSize + 2 * t, 1.2f, t));
             Seg("RimE", new Vector3(h + t * 0.5f, 0.3f, 0), new Vector3(t, 1.2f, f.ArenaSize));
             Seg("RimW", new Vector3(-h - t * 0.5f, 0.3f, 0), new Vector3(t, 1.2f, f.ArenaSize));
+            Strip("RimCapN", new Vector3(0, 0.91f, h + t * 0.5f), new Vector3(f.ArenaSize + 2 * t, 0.08f, t));
+            Strip("RimCapS", new Vector3(0, 0.91f, -h - t * 0.5f), new Vector3(f.ArenaSize + 2 * t, 0.08f, t));
+            Strip("RimCapE", new Vector3(h + t * 0.5f, 0.91f, 0), new Vector3(t, 0.08f, f.ArenaSize));
+            Strip("RimCapW", new Vector3(-h - t * 0.5f, 0.91f, 0), new Vector3(t, 0.08f, f.ArenaSize));
         }
 
         public void Clear()

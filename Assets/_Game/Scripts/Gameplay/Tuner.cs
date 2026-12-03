@@ -40,6 +40,7 @@ namespace StandingWave.Gameplay
         readonly List<(float t, Action a)> timers = new List<(float, Action)>();
 
         Transform visual;
+        Transform suit, leftLeg, rightLeg, leftArm, rightArm;
         Renderer[] rends;
         MaterialPropertyBlock mpb;
         LineRenderer beatRing;
@@ -54,17 +55,42 @@ namespace StandingWave.Gameplay
         void BuildVisual()
         {
             visual = new GameObject("Visual").transform; visual.SetParent(transform, false);
-            var mat = MaterialLib.Glow(s.TunerColor, 1.25f, Color.white);
-            void Part(Mesh m, Vector3 pos, Vector3 scale, Quaternion rot)
+            suit = new GameObject("FieldSuit").transform; suit.SetParent(visual, false);
+            var fabric = MaterialLib.Lit(Color.Lerp(s.Palette.Trough, s.Palette.Mid, 0.45f), 0.18f, 0.3f);
+            var ceramic = MaterialLib.Lit(Color.Lerp(s.Palette.White, s.Palette.Mid, 0.16f), 0.28f, 0.42f);
+            var alloy = MaterialLib.Lit(Color.Lerp(s.Palette.Mid, s.Palette.White, 0.08f), 0.78f, 0.52f);
+            var visor = MaterialLib.Lit(s.TunerColor, 0.62f, 0.72f, s.TunerColor * 0.12f);
+            var signal = MaterialLib.Glow(s.Palette.Crest, 0.72f, s.Palette.White);
+            Transform Part(string name, Mesh m, Material material, Vector3 pos, Vector3 scale, Quaternion rot)
             {
-                var g = new GameObject("p"); g.transform.SetParent(visual, false);
+                var g = new GameObject(name); g.transform.SetParent(suit, false);
                 g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localRotation = rot;
-                g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+                g.AddComponent<MeshFilter>().sharedMesh = m; g.AddComponent<MeshRenderer>().sharedMaterial = material;
+                return g.transform;
             }
-            Part(MeshFactory.Octahedron(), new Vector3(0, 0.1f, 0), new Vector3(0.9f, 1.25f, 0.9f), Quaternion.identity);       // faceted body
-            Part(MeshFactory.Cube(), new Vector3(0, 1.0f, 0.0f), new Vector3(0.07f, 0.7f, 0.07f), Quaternion.identity);          // antenna stem
-            Part(MeshFactory.Cube(), new Vector3(-0.2f, 1.45f, 0), new Vector3(0.06f, 0.55f, 0.06f), Quaternion.Euler(0, 0, -14)); // fork tines
-            Part(MeshFactory.Cube(), new Vector3(0.2f, 1.45f, 0), new Vector3(0.06f, 0.55f, 0.06f), Quaternion.Euler(0, 0, 14));
+            Part("PressureSuit", MeshFactory.Capsule(), fabric, new Vector3(0, 1.05f, 0), new Vector3(0.55f, 0.52f, 0.38f), Quaternion.identity);
+            Part("ChestArmor", MeshFactory.Cube(), ceramic, new Vector3(0, 1.17f, 0.28f), new Vector3(0.44f, 0.38f, 0.16f), Quaternion.identity);
+            Part("ChestSeal", MeshFactory.Cube(), alloy, new Vector3(0, 1.06f, 0.37f), new Vector3(0.16f, 0.12f, 0.045f), Quaternion.identity);
+            Part("Belt", MeshFactory.Cylinder(), alloy, new Vector3(0, 0.72f, 0), new Vector3(0.4f, 0.1f, 0.33f), Quaternion.identity);
+            Part("Helmet", MeshFactory.Sphere(), ceramic, new Vector3(0, 1.8f, 0.015f), new Vector3(0.43f, 0.46f, 0.39f), Quaternion.identity);
+            Part("Visor", MeshFactory.Sphere(), visor, new Vector3(0, 1.84f, 0.276f), new Vector3(0.32f, 0.19f, 0.13f), Quaternion.Euler(7f, 0, 0));
+            Part("HelmetRim", MeshFactory.Cylinder(), alloy, new Vector3(0, 1.59f, 0.01f), new Vector3(0.45f, 0.045f, 0.41f), Quaternion.identity);
+            Part("HelmetBeacon", MeshFactory.Sphere(), signal, new Vector3(0, 2.23f, -0.02f), new Vector3(0.1f, 0.08f, 0.1f), Quaternion.identity);
+            Part("Backpack", MeshFactory.Cube(), fabric, new Vector3(0, 1.2f, -0.37f), new Vector3(0.48f, 0.62f, 0.28f), Quaternion.identity);
+            Part("PackShell", MeshFactory.Cube(), alloy, new Vector3(0, 1.27f, -0.535f), new Vector3(0.38f, 0.4f, 0.08f), Quaternion.identity);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Part("PackCanister", MeshFactory.Cylinder(), ceramic, new Vector3(side * 0.22f, 1.15f, -0.34f), new Vector3(0.11f, 0.36f, 0.11f), Quaternion.identity);
+                Part("ShoulderGuard", MeshFactory.Sphere(), alloy, new Vector3(side * 0.39f, 1.39f, 0), new Vector3(0.23f, 0.18f, 0.25f), Quaternion.identity);
+                Part("Glove", MeshFactory.Sphere(), ceramic, new Vector3(side * 0.47f, 0.54f, 0.04f), new Vector3(0.15f, 0.16f, 0.15f), Quaternion.identity);
+                Part("KneeGuard", MeshFactory.Cube(), alloy, new Vector3(side * 0.19f, 0.32f, 0.19f), new Vector3(0.2f, 0.17f, 0.1f), Quaternion.identity);
+                Part("Boot", MeshFactory.Cube(), fabric, new Vector3(side * 0.2f, 0.08f, 0.08f), new Vector3(0.25f, 0.15f, 0.38f), Quaternion.identity);
+            }
+            leftArm = Part("LeftArm", MeshFactory.Capsule(), fabric, new Vector3(-0.4f, 0.96f, 0), new Vector3(0.18f, 0.39f, 0.19f), Quaternion.Euler(0, 0, -8f));
+            rightArm = Part("RightArm", MeshFactory.Capsule(), fabric, new Vector3(0.4f, 0.96f, 0), new Vector3(0.18f, 0.39f, 0.19f), Quaternion.Euler(0, 0, 8f));
+            leftLeg = Part("LeftLeg", MeshFactory.Capsule(), fabric, new Vector3(-0.19f, 0.35f, 0), new Vector3(0.18f, 0.37f, 0.2f), Quaternion.identity);
+            rightLeg = Part("RightLeg", MeshFactory.Capsule(), fabric, new Vector3(0.19f, 0.35f, 0), new Vector3(0.18f, 0.37f, 0.2f), Quaternion.identity);
+            Part("ShoulderInsignia", MeshFactory.Cube(), signal, new Vector3(0, 1.39f, 0.2f), new Vector3(0.14f, 0.07f, 0.06f), Quaternion.identity);
             rends = visual.GetComponentsInChildren<Renderer>();
             mpb = new MaterialPropertyBlock();
 
@@ -292,7 +318,7 @@ namespace StandingWave.Gameplay
                 s.PerfectCount++; perfectSinceHeal++; streakForTotem++;
                 EventBus.Raise(new PerfectHit { Streak = s.Harmony.Streak, Multiplier = s.Harmony.Multiplier });
                 s.Audio.PlaySfx(up ? Sfx.HarmonyUp : Sfx.Perfect, 0.7f);
-                s.Popup(Pos + Vector3.up * 2.2f, up ? "HARMONY x" + s.Harmony.Multiplier : "Perfect!", up ? new Color(1f, 0.9f, 0.4f) : s.TunerColor);
+                s.Popup(Pos + Vector3.up * 2.2f, up ? "HARMONY x" + s.Harmony.Multiplier : "Perfect!", up ? s.Palette.Crest : s.TunerColor);
                 s.Feel.ChromaPulse(0.35f);
                 if (s.Mods.Totem > 0 && streakForTotem >= 3) { streakForTotem = 0; s.Field.AddDriver(Pos.x, Pos.z, 1.4f, 1.0f, 6f); s.Popup(Pos + Vector3.up * 3f, "Totem!", s.TunerColor); }
                 if (s.Mods.ExtraHealth > 0 && perfectSinceHeal >= 25) { perfectSinceHeal = 0; Heal(1); }
@@ -363,12 +389,12 @@ namespace StandingWave.Gameplay
             s.Harmony.Reset();
             s.Audio.PlaySfx(Sfx.Hurt, 1f);
             s.Feel.AddTrauma(0.7f); s.Feel.HitStop(0.08f); s.Feel.Rumble(0.3f); s.Feel.ChromaPulse(0.6f);
-            s.Vfx.Burst(Pos, Color.white, 24, 6f);
-            s.Popup(Pos + Vector3.up * 2f, "-1", new Color(1f, 0.4f, 0.4f));
+            s.Vfx.Burst(Pos, s.Palette.White, 24, 6f);
+            s.Popup(Pos + Vector3.up * 2f, "-1", s.Palette.Enemy);
             return true;
         }
 
-        public void Heal(int n) { Health = Mathf.Min(MaxHealth, Health + n); s.Popup(Pos + Vector3.up * 2.6f, "+Heal", new Color(0.5f, 1f, 0.6f)); }
+        public void Heal(int n) { Health = Mathf.Min(MaxHealth, Health + n); s.Popup(Pos + Vector3.up * 2.6f, "+Heal", s.Palette.Tuner); }
 
         // ---------- visuals ----------
 
@@ -379,6 +405,13 @@ namespace StandingWave.Gameplay
             float st = Mathf.Clamp(Vel.y * 0.03f, -0.3f, 0.35f);
             visual.localScale = new Vector3(1f - st * 0.5f, 1f + st, 1f - st * 0.5f);
             visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.LookRotation(Aim, Vector3.up), 1f - Mathf.Exp(-14f * dt));
+            float speed = Mathf.Clamp01(new Vector2(Vel.x, Vel.z).magnitude / 6f);
+            float stride = Mathf.Sin(Time.time * 10f) * speed;
+            leftLeg.localRotation = Quaternion.Euler(stride * 34f, 0, -5f);
+            rightLeg.localRotation = Quaternion.Euler(-stride * 34f, 0, 5f);
+            leftArm.localRotation = Quaternion.Euler(-stride * 24f, 0, -8f);
+            rightArm.localRotation = Quaternion.Euler(stride * 24f, 0, 8f);
+            suit.localPosition = new Vector3(0, Grounded ? Mathf.Sin(Time.time * 2.2f) * 0.018f : 0f, 0);
             bool blink = invuln > 0f && Health > 0 && !Dashing && Mathf.FloorToInt(Time.time * 18f) % 2 == 0;
             mpb.SetFloat("_Flash", blink ? 0.6f : (Dashing ? 0.3f : 0f));
             foreach (var r in rends) r.SetPropertyBlock(mpb);
@@ -389,7 +422,7 @@ namespace StandingWave.Gameplay
             float rad = 1.1f + 1.0f * pulse * pulse;
             beatRing.transform.localScale = new Vector3(rad, 1, rad);
             beatRing.transform.position = Pos - Vector3.up * (Hover - 0.05f);
-            var c = Color.Lerp(s.TunerColor, Color.white, pulse * pulse);
+            var c = Color.Lerp(s.TunerColor, s.Palette.White, pulse * pulse);
             c.a = 0.25f + 0.6f * pulse * pulse;
             beatRing.startColor = beatRing.endColor = c;
         }

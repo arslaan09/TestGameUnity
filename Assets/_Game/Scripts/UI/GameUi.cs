@@ -23,7 +23,8 @@ namespace StandingWave.UI
         Phase shownPhase = (Phase)(-1);
         bool padActive;
         int lastHealth = -1; float hurt, bannerAge; string lastBanner = "";
-        static readonly Color Gold = new Color(1f, 0.85f, 0.35f), Magenta = new Color(1f, 0.31f, 0.85f);
+        static Color Gold => UIKit.Accent;
+        static Color Magenta => UIKit.Signal;
 
         sealed class Popup { public Text T; public Vector3 World; public float Life; public float Max; }
         readonly List<Popup> popups = new List<Popup>();
@@ -31,6 +32,7 @@ namespace StandingWave.UI
         public void Init(GameServices s, GameController c)
         {
             S = s; C = c;
+            UIKit.ApplyPalette(S.Palette);
             canvas = UIKit.MakeCanvas("GameUI", 10, transform);
             UIKit.EnsureEventSystem();
             hud = UIKit.Rect(canvas.transform, "HUD", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -38,41 +40,41 @@ namespace StandingWave.UI
             Color neon = UIKit.Accent;
 
             // screen-edge feedback
-            lowHp = UISkin.Picture(hud, "LowHp", UISkin.Vignette, new Color(1f, 0.1f, 0.15f, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); lowHp.preserveAspect = false;
-            hurtFlash = UISkin.Picture(hud, "Hurt", UISkin.Vignette, new Color(1f, 0.15f, 0.2f, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); hurtFlash.preserveAspect = false;
+            lowHp = UISkin.Picture(hud, "LowHp", UISkin.Vignette, new Color(UIKit.Warning.r, UIKit.Warning.g, UIKit.Warning.b, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); lowHp.preserveAspect = false;
+            hurtFlash = UISkin.Picture(hud, "Hurt", UISkin.Vignette, new Color(UIKit.Warning.r, UIKit.Warning.g, UIKit.Warning.b, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); hurtFlash.preserveAspect = false;
 
             // top-left: health crystals + energy
-            UISkin.GlassPanel(hud, new Color(0.04f, 0.06f, 0.18f, 0.72f), neon, tl, tl, new Vector2(24, -128), new Vector2(480, -24));
+            UISkin.GlassPanel(hud, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.88f), neon, tl, tl, new Vector2(24, -128), new Vector2(480, -24));
             for (int i = 0; i < 10; i++)
             {
                 float x = 44 + i * 42;
-                cellGlows.Add(UISkin.Picture(hud, "CG" + i, UISkin.Glow, Color.white, tl, tl, new Vector2(x - 26, -86), new Vector2(x + 26, -34)));
-                cells.Add(UISkin.Picture(hud, "C" + i, UISkin.Diamond, Color.white, tl, tl, new Vector2(x - 17, -77), new Vector2(x + 17, -43)));
+                cellGlows.Add(UISkin.Picture(hud, "CG" + i, UISkin.Glow, UIKit.Ink, tl, tl, new Vector2(x - 26, -86), new Vector2(x + 26, -34)));
+                cells.Add(UISkin.Picture(hud, "C" + i, UISkin.Diamond, UIKit.Ink, tl, tl, new Vector2(x - 17, -77), new Vector2(x + 17, -43)));
             }
-            UISkin.Sliced(hud, "EnergyBg", UISkin.Panel, new Color(0.02f, 0.03f, 0.1f, 0.9f), tl, tl, new Vector2(44, -112), new Vector2(430, -96));
-            energyGlow = UISkin.Picture(hud, "EnergyGlow", UISkin.Glow, new Color(0.36f, 1f, 0.94f, 0.35f), tl, tl, new Vector2(30, -128), new Vector2(444, -80));
+            UISkin.Sliced(hud, "EnergyBg", UISkin.Panel, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.9f), tl, tl, new Vector2(44, -112), new Vector2(430, -96));
+            energyGlow = UISkin.Picture(hud, "EnergyGlow", UISkin.Glow, new Color(UIKit.Signal.r, UIKit.Signal.g, UIKit.Signal.b, 0.35f), tl, tl, new Vector2(30, -128), new Vector2(444, -80));
             var eHost = UIKit.Rect(hud, "EnergyHost", tl, tl, new Vector2(44, -112), new Vector2(430, -96));
             energyFill = UISkin.Sliced(eHost, "Energy", UISkin.Panel, neon, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).rectTransform;
-            UIKit.Label(hud, "ENERGY", 13, new Color(1, 1, 1, 0.55f), TextAnchor.MiddleLeft, tl, tl, new Vector2(46, -96), new Vector2(160, -80));
+            UIKit.Label(hud, "ENERGY", 13, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.75f), TextAnchor.MiddleLeft, tl, tl, new Vector2(46, -96), new Vector2(160, -80));
 
             // top-centre: movement track
-            UISkin.GlassPanel(hud, new Color(0.04f, 0.06f, 0.18f, 0.72f), neon, tc, tc, new Vector2(-330, -128), new Vector2(330, -24));
+            UISkin.GlassPanel(hud, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.88f), neon, tc, tc, new Vector2(-330, -128), new Vector2(330, -24));
             moveText = UIKit.Label(hud, "", 28, UIKit.Ink, TextAnchor.MiddleCenter, tc, tc, new Vector2(-320, -62), new Vector2(320, -28));
             for (int i = 0; i < 10; i++)
-                pips.Add(UISkin.Picture(hud, "P" + i, UISkin.Diamond, Color.white, tc, tc, new Vector2(-252 + i * 56 - 11, -92), new Vector2(-252 + i * 56 + 11, -70)));
-            enemyText = UIKit.Label(hud, "", 18, new Color(1f, 0.7f, 0.5f), TextAnchor.MiddleCenter, tc, tc, new Vector2(-320, -126), new Vector2(320, -100));
+                pips.Add(UISkin.Picture(hud, "P" + i, UISkin.Diamond, UIKit.Ink, tc, tc, new Vector2(-252 + i * 56 - 11, -92), new Vector2(-252 + i * 56 + 11, -70)));
+            enemyText = UIKit.Label(hud, "", 18, UIKit.Warning, TextAnchor.MiddleCenter, tc, tc, new Vector2(-320, -126), new Vector2(320, -100));
 
             // top-right: score + shards
-            UISkin.GlassPanel(hud, new Color(0.04f, 0.06f, 0.18f, 0.72f), neon, tr, tr, new Vector2(-440, -118), new Vector2(-24, -24));
+            UISkin.GlassPanel(hud, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.88f), neon, tr, tr, new Vector2(-440, -118), new Vector2(-24, -24));
             scoreText = UIKit.Label(hud, "", 46, UIKit.Ink, TextAnchor.MiddleRight, tr, tr, new Vector2(-430, -78), new Vector2(-40, -26));
             UISkin.Picture(hud, "ShardIcon", UISkin.Diamond, Gold, tr, tr, new Vector2(-84, -106), new Vector2(-62, -84));
             shardText = UIKit.Label(hud, "", 26, Gold, TextAnchor.MiddleRight, tr, tr, new Vector2(-300, -110), new Vector2(-92, -80));
 
             // bottom-centre: harmony
-            UISkin.GlassPanel(hud, new Color(0.04f, 0.06f, 0.18f, 0.6f), Gold, bc, bc, new Vector2(-250, 22), new Vector2(250, 142));
+            UISkin.GlassPanel(hud, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.82f), Gold, bc, bc, new Vector2(-250, 22), new Vector2(250, 142));
             harmonyText = UIKit.Label(hud, "", 54, Gold, TextAnchor.MiddleCenter, bc, bc, new Vector2(-250, 72), new Vector2(250, 138));
             for (int i = 0; i < 3; i++)
-                harmonySegs.Add(UISkin.Sliced(hud, "H" + i, UISkin.Panel, Color.white, bc, bc, new Vector2(-180 + i * 124, 38), new Vector2(-180 + i * 124 + 112, 52)));
+                harmonySegs.Add(UISkin.Sliced(hud, "H" + i, UISkin.Panel, UIKit.Ink, bc, bc, new Vector2(-180 + i * 124, 38), new Vector2(-180 + i * 124 + 112, 52)));
             harmonyWave = UIKit.Rect(hud, "HarmonyWave", bc, bc, new Vector2(-230, 56), new Vector2(230, 78)).gameObject.AddComponent<WaveLineGraphic>();
             harmonyWave.raycastTarget = false; harmonyWave.Amplitude = 6; harmonyWave.Thickness = 1.6f; harmonyWave.Left = Gold; harmonyWave.Right = Magenta;
 
@@ -82,14 +84,14 @@ namespace StandingWave.UI
                 UISkin.Picture(hud, "DG" + i, UISkin.Glow, new Color(neon.r, neon.g, neon.b, 0.3f), bl, bl, new Vector2(30 + i * 46, 62), new Vector2(82 + i * 46, 114));
                 dashPips.Add(UISkin.Picture(hud, "D" + i, UISkin.Diamond, neon, bl, bl, new Vector2(42 + i * 46, 74), new Vector2(70 + i * 46, 102)));
             }
-            UIKit.Label(hud, "DASH", 13, new Color(1, 1, 1, 0.5f), TextAnchor.MiddleLeft, bl, bl, new Vector2(124, 78), new Vector2(200, 98));
+            UIKit.Label(hud, "DASH", 13, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.72f), TextAnchor.MiddleLeft, bl, bl, new Vector2(124, 78), new Vector2(200, 98));
 
             // boss / chorus bar
             bossRoot = UIKit.Rect(hud, "Boss", tc, tc, new Vector2(-460, -184), new Vector2(460, -142));
-            UISkin.GlassPanel(bossRoot, new Color(0.05f, 0.03f, 0.1f, 0.85f), new Color(1f, 0.42f, 0.24f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            UISkin.GlassPanel(bossRoot, new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.9f), UIKit.Warning, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var bHost = UIKit.Rect(bossRoot, "Host", Vector2.zero, Vector2.one, new Vector2(10, 22), new Vector2(-10, -8));
-            bossFill = UISkin.Sliced(bHost, "Fill", UISkin.Panel, new Color(1f, 0.42f, 0.24f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).rectTransform;
-            bossLabel = UIKit.Label(bossRoot, "", 18, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, 0));
+            bossFill = UISkin.Sliced(bHost, "Fill", UISkin.Panel, UIKit.Warning, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).rectTransform;
+            bossLabel = UIKit.Label(bossRoot, "", 18, UIKit.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, 0));
             bossLabel.rectTransform.anchorMin = new Vector2(0, 0); bossLabel.rectTransform.anchorMax = new Vector2(1, 0); bossLabel.rectTransform.offsetMin = new Vector2(0, 0); bossLabel.rectTransform.offsetMax = new Vector2(0, 22);
 
             // banner
@@ -100,12 +102,12 @@ namespace StandingWave.UI
             bannerWave.raycastTarget = false; bannerWave.Amplitude = 10;
 
             tutorialText = UIKit.Label(hud, "", 32, UIKit.Accent, TextAnchor.MiddleCenter, bc, bc, new Vector2(-700, 160), new Vector2(700, 230));
-            hintText = UIKit.Label(hud, "", 16, new Color(1, 1, 1, 0.5f), TextAnchor.LowerRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-1100, 12), new Vector2(-24, 40));
+            hintText = UIKit.Label(hud, "", 20, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.76f), TextAnchor.LowerRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-330, 14), new Vector2(-24, 44));
 
             for (int i = 0; i < 18; i++)
             {
-                var t = UIKit.Label(hud, "", 34, Color.white, TextAnchor.MiddleCenter, bl, bl, new Vector2(-150, -20), new Vector2(150, 20));
-                var ol = t.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(0, 0, 0, 0.7f); ol.effectDistance = new Vector2(2, -2);
+                var t = UIKit.Label(hud, "", 34, UIKit.Ink, TextAnchor.MiddleCenter, bl, bl, new Vector2(-150, -20), new Vector2(150, 20));
+                var ol = t.gameObject.AddComponent<Outline>(); ol.effectColor = new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.85f); ol.effectDistance = new Vector2(2, -2);
                 t.gameObject.SetActive(false);
                 popups.Add(new Popup { T = t });
             }
@@ -135,30 +137,32 @@ namespace StandingWave.UI
             // health crystals
             if (lastHealth >= 0 && t.Health < lastHealth) hurt = 1f;
             lastHealth = t.Health; hurt = Mathf.MoveTowards(hurt, 0f, dt * 2.2f);
-            hurtFlash.color = new Color(1f, 0.15f, 0.2f, hurt * 0.55f);
-            lowHp.color = new Color(1f, 0.1f, 0.15f, t.Alive && t.Health <= 1 ? 0.18f + 0.12f * Mathf.Sin(Time.unscaledTime * 6f) : 0f);
+            hurtFlash.color = new Color(UIKit.Warning.r, UIKit.Warning.g, UIKit.Warning.b, hurt * 0.55f);
+            lowHp.color = new Color(UIKit.Warning.r, UIKit.Warning.g, UIKit.Warning.b, t.Alive && t.Health <= 1 ? 0.18f + 0.12f * Mathf.Sin(Time.unscaledTime * 6f) : 0f);
             for (int i = 0; i < cells.Count; i++)
             {
                 bool on = i < t.MaxHealth, full = i < t.Health;
                 cells[i].enabled = cellGlows[i].enabled = on;
                 float pulse = full && t.Health <= 1 ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 8f) : 1f;
-                cells[i].color = full ? new Color(tc.r, tc.g, tc.b, 1f) * pulse : new Color(1, 1, 1, 0.12f);
+                cells[i].color = full ? new Color(tc.r, tc.g, tc.b, 1f) * pulse : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.18f);
                 cellGlows[i].color = full ? new Color(tc.r, tc.g, tc.b, 0.32f * pulse) : Color.clear;
                 cells[i].rectTransform.localScale = Vector3.one * (full ? 1f : 0.8f);
             }
             float en = Mathf.Clamp01(t.Energy / 100f);
             energyFill.anchorMax = new Vector2(Mathf.Max(0.02f, en), 1f);
-            energyFill.GetComponent<Image>().color = en < 0.2f ? new Color(1f, 0.45f, 0.4f) : Color.Lerp(UIKit.Accent, Color.white, en > 0.98f ? 0.35f : 0f);
-            energyGlow.color = new Color(0.36f, 1f, 0.94f, 0.12f + 0.2f * en);
+            energyFill.GetComponent<Image>().color = en < 0.2f ? UIKit.Warning : Color.Lerp(UIKit.Accent, UIKit.Ink, en > 0.98f ? 0.35f : 0f);
+            energyGlow.color = new Color(UIKit.Signal.r, UIKit.Signal.g, UIKit.Signal.b, 0.12f + 0.2f * en);
 
             // movement track
             int idx = S.Movement != null ? S.Movement.Index : 1;
-            moveText.text = S.Movement != null && S.Movement.Boss ? "THE DISCORD" : $"MOVEMENT {idx}  <color=#8FA0FF>/ 10</color>   <color=#5CFFF0>{S.Movement?.Name.ToUpper()}</color>";
+            string inkHex = ColorUtility.ToHtmlStringRGB(UIKit.Ink);
+            string signalHex = ColorUtility.ToHtmlStringRGB(UIKit.Signal);
+            moveText.text = S.Movement != null && S.Movement.Boss ? "THE DISCORD" : $"MOVEMENT {idx}  <color=#{inkHex}>/ 10</color>   <color=#{signalHex}>{S.Movement?.Name.ToUpper()}</color>";
             moveText.supportRichText = true;
             for (int i = 0; i < pips.Count; i++)
             {
                 bool done = i < idx - 1, cur = i == idx - 1; bool bossPip = i == 9;
-                Color c = done ? tc : cur ? (bossPip ? new Color(1f, 0.42f, 0.24f) : Magenta) : new Color(1, 1, 1, 0.14f);
+                Color c = done ? tc : cur ? (bossPip ? UIKit.Warning : Magenta) : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.18f);
                 pips[i].color = c;
                 pips[i].rectTransform.localScale = Vector3.one * (cur ? 1.35f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f) : (bossPip ? 1.15f : 0.85f));
             }
@@ -171,15 +175,16 @@ namespace StandingWave.UI
             // harmony
             int hm = S.Harmony.Multiplier;
             bool hasH = S.Harmony.Streak > 0;
-            harmonyText.text = hasH ? "HARMONY  <size=70>x" + hm + "</size>" : "<color=#8FA0FF>HARMONY</color>";
+            harmonyText.text = hasH ? "HARMONY  <size=70>x" + hm + "</size>" : $"<color=#{inkHex}>HARMONY</color>";
             harmonyText.supportRichText = true;
             int filled = hm >= 4 ? 3 : S.Harmony.Streak % 3;
             for (int i = 0; i < harmonySegs.Count; i++)
-                harmonySegs[i].color = i < filled || hm >= 4 ? Gold : new Color(1, 1, 1, 0.12f);
-            harmonyWave.Amplitude = 2f + hm * 3.5f; harmonyWave.color = new Color(1, 1, 1, hasH ? 1f : 0.25f);
+                harmonySegs[i].color = i < filled || hm >= 4 ? Gold : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.18f);
+            harmonyWave.Left = UIKit.Signal; harmonyWave.Right = UIKit.Accent;
+            harmonyWave.Amplitude = 2f + hm * 3.5f; harmonyWave.color = new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, hasH ? 1f : 0.3f);
 
             // dash charges
-            for (int i = 0; i < dashPips.Count; i++) dashPips[i].color = i < t.DashCharges ? UIKit.Accent : new Color(1, 1, 1, 0.15f);
+            for (int i = 0; i < dashPips.Count; i++) dashPips[i].color = i < t.DashCharges ? UIKit.Accent : new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.18f);
 
             // boss / chorus bar
             bool bossActive = S.Boss != null && !S.Boss.Dead && S.Movement != null && S.Movement.Boss;
@@ -189,9 +194,9 @@ namespace StandingWave.UI
             {
                 bossLabel.text = "THE DISCORD   PHASE " + S.Boss.PhaseNo + (S.Boss.ShieldUp ? "   -   SHIELDED: converge waves on it" : "   -   EXPOSED!");
                 bossFill.anchorMax = new Vector2(Mathf.Clamp01(S.Boss.Hp / S.Boss.MaxHp), 1f);
-                bossFill.GetComponent<Image>().color = S.Boss.ShieldUp ? new Color(0.4f, 0.9f, 1f) : new Color(1f, 0.42f, 0.24f);
+                bossFill.GetComponent<Image>().color = S.Boss.ShieldUp ? UIKit.Signal : UIKit.Warning;
             }
-            else if (chorus) { bossLabel.text = "THE CHORUS"; bossFill.anchorMax = new Vector2(Mathf.Clamp01(S.Enemies.Group.Hp / S.Enemies.Group.MaxHp), 1f); bossFill.GetComponent<Image>().color = new Color(1f, 0.42f, 0.24f); }
+            else if (chorus) { bossLabel.text = "THE CHORUS"; bossFill.anchorMax = new Vector2(Mathf.Clamp01(S.Enemies.Group.Hp / S.Enemies.Group.MaxHp), 1f); bossFill.GetComponent<Image>().color = UIKit.Warning; }
 
             // banner animation
             string bannerFull = C.BannerT > 0f ? C.Banner : "";
@@ -202,11 +207,11 @@ namespace StandingWave.UI
             float fade = bannerFull.Length == 0 ? 0f : Mathf.Clamp01(bannerAge / 0.25f) * Mathf.Clamp01(C.BannerT / 0.6f);
             bannerRoot.localScale = Vector3.one * Mathf.Lerp(1.25f, 1f, Mathf.Clamp01(bannerAge / 0.35f));
             bannerText.color = new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, fade); bannerSub.color = new Color(UIKit.Accent.r, UIKit.Accent.g, UIKit.Accent.b, fade);
-            bannerWave.color = new Color(1, 1, 1, fade);
+            bannerWave.Left = UIKit.Signal; bannerWave.Right = UIKit.Accent;
+            bannerWave.color = new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, fade);
 
             tutorialText.text = TutorialLine();
-            hintText.text = padActive ? "L-STICK move   A jump / slam   RT chime   LT counterpulse   B dash   R-STICK camera   START pause"
-                                      : "WASD move   SPACE jump / slam in air   LMB chime   RMB counterpulse   SHIFT dash   Q/E camera   ESC pause   P photo   F12 shot";
+            hintText.text = padActive ? "START PAUSE" : "ESC PAUSE";
 
             UpdatePopups();
             UpdatePanels();
@@ -267,26 +272,26 @@ namespace StandingWave.UI
         void BuildPick()
         {
             var root = UIKit.Rect(canvas.transform, "Pick", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            root.gameObject.AddComponent<Image>().color = new Color(0.02f, 0.03f, 0.1f, 0.8f);
-            UISkin.Picture(root, "Vig", UISkin.Vignette, new Color(0.3f, 0.1f, 0.5f, 0.6f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).preserveAspect = false;
+            root.gameObject.AddComponent<Image>().color = new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.9f);
+            UISkin.Picture(root, "Vig", UISkin.Vignette, new Color(UIKit.Signal.r, UIKit.Signal.g, UIKit.Signal.b, 0.28f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).preserveAspect = false;
             pickPanel = root.gameObject;
             var half = new Vector2(0.5f, 0.5f);
             UIKit.Label(root, "CHOOSE A TUNING", 64, UIKit.Ink, TextAnchor.MiddleCenter, half, half, new Vector2(-700, 300), new Vector2(700, 380));
-            var wl = UIKit.Rect(root, "Wave", half, half, new Vector2(-420, 262), new Vector2(420, 304)).gameObject.AddComponent<WaveLineGraphic>(); wl.raycastTarget = false; wl.Amplitude = 9;
-            UIKit.Label(root, "1 / 2 / 3   -   click   -   d-pad + A", 22, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, half, half, new Vector2(-600, 222), new Vector2(600, 258));
+            var wl = UIKit.Rect(root, "Wave", half, half, new Vector2(-420, 262), new Vector2(420, 304)).gameObject.AddComponent<WaveLineGraphic>(); wl.raycastTarget = false; wl.Amplitude = 9; wl.Left = UIKit.Signal; wl.Right = UIKit.Accent;
+            UIKit.Label(root, "1 / 2 / 3   -   click   -   d-pad + A", 22, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.75f), TextAnchor.MiddleCenter, half, half, new Vector2(-600, 222), new Vector2(600, 258));
             Button first = null;
             for (int i = 0; i < C.Offers.Length; i++)
             {
                 int slot = i; var def = TuningCatalog.All[C.Offers[i]];
                 float x = (i - (C.Offers.Length - 1) / 2f) * 500f;
-                Color rc = def.Rarity == Rarity.Mythic ? new Color(1f, 0.6f, 0.15f) : def.Rarity == Rarity.Rare ? new Color(0.72f, 0.5f, 1f) : new Color(0.35f, 0.75f, 1f);
+                Color rc = def.Rarity == Rarity.Mythic ? UIKit.Accent : def.Rarity == Rarity.Rare ? UIKit.Signal : S.Palette.Mid;
                 var host = UIKit.Rect(root, "Card" + i, half, half, new Vector2(x - 220, -250), new Vector2(x + 220, 190));
                 var glow = UISkin.Sliced(host, "Glow", UISkin.Panel, new Color(rc.r, rc.g, rc.b, 0.22f), Vector2.zero, Vector2.one, new Vector2(-16, -16), new Vector2(16, 16));
                 glow.gameObject.AddComponent<UiPulse>().Speed = 2.4f;
                 var b = UIKit.Btn(host, "", () => C.ChooseTuning(slot), 0, 26);
                 var le = b.GetComponent<LayoutElement>(); if (le != null) Destroy(le);
                 var rt = (RectTransform)b.transform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
-                var bi = b.GetComponent<Image>(); bi.color = Color.Lerp(new Color(0.07f, 0.09f, 0.26f), rc, 0.22f);
+                var bi = b.GetComponent<Image>(); bi.color = Color.Lerp(UIKit.Panel, rc, 0.22f);
                 b.transform.Find("Edge").GetComponent<Image>().color = new Color(rc.r, rc.g, rc.b, 0.8f);
                 b.GetComponent<UiHover>().Grow = 1.06f;
                 Destroy(b.transform.Find("Label").gameObject);
@@ -294,19 +299,19 @@ namespace StandingWave.UI
                 UISkin.Picture(b.transform, "GemGlow", UISkin.Glow, new Color(rc.r, rc.g, rc.b, 0.6f), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-70, -150), new Vector2(70, -10));
                 UISkin.Picture(b.transform, "Gem", UISkin.Diamond, rc, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-34, -118), new Vector2(34, -50));
                 UIKit.Label(b.transform, def.Rarity.ToString().ToUpper(), 18, rc, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -170), new Vector2(0, -144));
-                UIKit.Label(b.transform, def.Name.ToUpper(), 36, Color.white, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -240), new Vector2(-14, -172));
+                UIKit.Label(b.transform, def.Name.ToUpper(), 36, UIKit.Ink, TextAnchor.MiddleCenter, new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -240), new Vector2(-14, -172));
                 var line = UIKit.Block(b.transform, "Line", new Color(rc.r, rc.g, rc.b, 0.6f), new Vector2(0.15f, 1), new Vector2(0.85f, 1), new Vector2(0, -246), new Vector2(0, -244));
-                UIKit.Label(b.transform, def.Description, 24, new Color(0.88f, 0.92f, 1f), TextAnchor.UpperCenter, Vector2.zero, Vector2.one, new Vector2(26, 80), new Vector2(-26, -262)).fontStyle = FontStyle.Normal;
+                UIKit.Label(b.transform, def.Description, 24, UIKit.Ink, TextAnchor.UpperCenter, Vector2.zero, Vector2.one, new Vector2(26, 80), new Vector2(-26, -262)).fontStyle = FontStyle.Normal;
                 int st = S.Tunings.Stack(C.Offers[i]);
-                UIKit.Label(b.transform, st > 0 ? $"OWNED {st}/{def.MaxStacks}  -  stacks" : $"max {def.MaxStacks} stack" + (def.MaxStacks > 1 ? "s" : ""), 18, new Color(1, 1, 1, 0.55f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(1, 0), new Vector2(0, 40), new Vector2(0, 74));
+                UIKit.Label(b.transform, st > 0 ? $"OWNED {st}/{def.MaxStacks}  -  stacks" : $"max {def.MaxStacks} stack" + (def.MaxStacks > 1 ? "s" : ""), 18, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.72f), TextAnchor.MiddleCenter, Vector2.zero, new Vector2(1, 0), new Vector2(0, 40), new Vector2(0, 74));
                 var badge = UISkin.Picture(b.transform, "Key", UISkin.Circle, new Color(rc.r, rc.g, rc.b, 0.9f), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-18, 8), new Vector2(18, 44));
-                UIKit.Label(badge.transform, (i + 1).ToString(), 24, new Color(0.04f, 0.05f, 0.15f), TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                UIKit.Label(badge.transform, (i + 1).ToString(), 24, UIKit.Panel, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
                 if (first == null) first = b;
             }
             if (first != null) UIKit.Select(first.gameObject);
             var sb = new StringBuilder("BUILD   ");
             foreach (var (d, n) in S.Tunings.Active()) sb.Append(d.Name).Append(n > 1 ? " x" + n : "").Append("    ");
-            UIKit.Label(root, sb.ToString(), 20, new Color(1, 1, 1, 0.6f), TextAnchor.MiddleCenter, half, half, new Vector2(-940, -330), new Vector2(940, -280));
+            UIKit.Label(root, sb.ToString(), 20, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.75f), TextAnchor.MiddleCenter, half, half, new Vector2(-940, -330), new Vector2(940, -280));
             UiFade.Create(canvas.transform);
         }
 
@@ -314,13 +319,13 @@ namespace StandingWave.UI
         {
             bool won = S.Phase == Phase.Won;
             var root = UIKit.Rect(canvas.transform, "Summary", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            root.gameObject.AddComponent<Image>().color = new Color(0.02f, 0.03f, 0.1f, 0.84f);
+            root.gameObject.AddComponent<Image>().color = new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.92f);
             summaryPanel = root.gameObject;
             var col = UIKit.Column(root, "Col", new Vector2(0.5f, 0.5f), new Vector2(860, 720), 8f, UIKit.Panel);
-            UIKit.Line(col, won ? "THE DISCORD IS SILENCED" : "RUN OVER", 52, won ? UIKit.Accent : new Color(1f, 0.5f, 0.4f), TextAnchor.MiddleCenter, 70);
+            UIKit.Line(col, won ? "THE DISCORD IS SILENCED" : "RUN OVER", 52, won ? UIKit.Accent : UIKit.Warning, TextAnchor.MiddleCenter, 70);
             UIKit.Line(col, $"Movement {S.Movement.Index} / 10      Score {S.Score:N0}" + (C.NewBest ? "   NEW BEST" : ""), 34, UIKit.Ink, TextAnchor.MiddleCenter, 48);
             UIKit.Line(col, $"Shards +{S.RunShards}     Kills {S.Kills}     Perfects {S.PerfectCount}     Time {(int)(S.RunTime / 60)}:{(int)(S.RunTime % 60):00}", 26, UIKit.Ink, TextAnchor.MiddleCenter, 40);
-            UIKit.Line(col, "Seed " + S.Seed + (S.Daily ? "  (Daily)" : "") + (S.Heat > 0 ? "   Heat " + S.Heat : ""), 24, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleCenter, 36);
+            UIKit.Line(col, "Seed " + S.Seed + (S.Daily ? "  (Daily)" : "") + (S.Heat > 0 ? "   Heat " + S.Heat : ""), 24, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, 0.82f), TextAnchor.MiddleCenter, 36);
             var sb = new StringBuilder();
             foreach (var (d, n) in S.Tunings.Active()) sb.Append(d.Name).Append(n > 1 ? " x" + n : "").Append("\n");
             if (sb.Length == 0) sb.Append("(no tunings)");
@@ -339,7 +344,7 @@ namespace StandingWave.UI
         void BuildPause()
         {
             var root = UIKit.Rect(canvas.transform, "Pause", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            root.gameObject.AddComponent<Image>().color = new Color(0.02f, 0.03f, 0.1f, 0.7f);
+            root.gameObject.AddComponent<Image>().color = new Color(UIKit.Panel.r, UIKit.Panel.g, UIKit.Panel.b, 0.86f);
             pausePanel = root.gameObject;
             var col = UIKit.Column(root, "Col", new Vector2(0.5f, 0.5f), new Vector2(520, 520), 10f, UIKit.Panel);
             UIKit.Line(col, "PAUSED", 46, UIKit.Accent, TextAnchor.MiddleCenter, 64);

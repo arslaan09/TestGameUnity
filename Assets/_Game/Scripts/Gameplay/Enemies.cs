@@ -47,8 +47,10 @@ namespace StandingWave.Gameplay
         void BuildVisual()
         {
             Color c = s.EnemyColor;
-            var mat = MaterialLib.Glow(c, 1.3f, Color.Lerp(c, Color.white, 0.6f));
-            var dark = MaterialLib.Glow(c * 0.55f, 1.1f, c);
+            var shell = MaterialLib.Lit(Color.Lerp(s.Palette.Mid, s.Palette.Trough, 0.42f), 0.76f, 0.34f);
+            var plate = MaterialLib.Lit(s.Palette.Mid, 0.82f, 0.42f);
+            var dark = MaterialLib.Lit(s.Palette.Trough, 0.44f, 0.24f);
+            var signal = MaterialLib.Lit(c, 0.24f, 0.55f, c * 0.1f);
             void Part(Mesh m, Material mt, Vector3 pos, Vector3 sc, Vector3 eul)
             {
                 var g = new GameObject("p"); g.transform.SetParent(transform, false);
@@ -58,24 +60,30 @@ namespace StandingWave.Gameplay
             switch (Kind)
             {
                 case EnemyKind.Skitter:
-                    Part(MeshFactory.Spike(), mat, new Vector3(0, 0.55f, 0), new Vector3(0.9f, 1.3f, 0.9f), Vector3.zero);
-                    for (int i = 0; i < 4; i++) Part(MeshFactory.Spike(), dark, new Vector3(Mathf.Cos(i * 1.57f) * 0.45f, 0.2f, Mathf.Sin(i * 1.57f) * 0.45f), new Vector3(0.28f, 0.6f, 0.28f), new Vector3(Mathf.Sin(i * 1.57f) * 70, 0, -Mathf.Cos(i * 1.57f) * 70));
+                    Part(MeshFactory.Capsule(), shell, new Vector3(0, 0.55f, 0), new Vector3(0.64f, 0.54f, 0.58f), Vector3.zero);
+                    Part(MeshFactory.Sphere(), plate, new Vector3(0, 0.68f, 0.38f), new Vector3(0.44f, 0.32f, 0.28f), Vector3.zero);
+                    Part(MeshFactory.Sphere(), signal, new Vector3(0, 0.76f, 0.62f), new Vector3(0.16f, 0.1f, 0.08f), Vector3.zero);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float a = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
+                        Part(MeshFactory.Capsule(), dark, new Vector3(Mathf.Cos(a) * 0.43f, 0.22f, Mathf.Sin(a) * 0.43f), new Vector3(0.13f, 0.38f, 0.13f), new Vector3(Mathf.Sin(a) * 32f, 0, -Mathf.Cos(a) * 32f));
+                    }
                     Radius = 0.8f; Hp = 20; Tolerance = 2f; Speed = 5.5f; Hover = 0.45f; break;
                 case EnemyKind.Bulwark:
                     Part(MeshFactory.Cube(), dark, new Vector3(0, 0.6f, 0), new Vector3(1.7f, 1.2f, 1.1f), Vector3.zero);
-                    Part(MeshFactory.Cube(), mat, new Vector3(0, 1.3f, 0), new Vector3(2.0f, 0.35f, 1.3f), Vector3.zero);
-                    Part(MeshFactory.Octahedron(), mat, new Vector3(0, 0.7f, 0.6f), new Vector3(0.7f, 0.7f, 0.7f), Vector3.zero);
+                    Part(MeshFactory.Cube(), plate, new Vector3(0, 1.3f, 0), new Vector3(2.0f, 0.35f, 1.3f), Vector3.zero);
+                    Part(MeshFactory.Sphere(), signal, new Vector3(0, 0.72f, 0.62f), new Vector3(0.38f, 0.27f, 0.12f), Vector3.zero);
                     Radius = 1.3f; Hp = 120; Tolerance = 5.5f; Speed = 2.5f; Hover = 0.6f; break;
                 default:
-                    Part(MeshFactory.Octahedron(), mat, new Vector3(0, 0.2f, 0), new Vector3(0.7f, 0.9f, 0.7f), Vector3.zero);
-                    Part(MeshFactory.Torus(0.7f, 0.07f), dark, new Vector3(0, 0.2f, 0), Vector3.one, new Vector3(20, 0, 0));
-                    Part(MeshFactory.Torus(0.55f, 0.06f), mat, new Vector3(0, 0.2f, 0), Vector3.one, new Vector3(-30, 0, 40));
+                    Part(MeshFactory.Sphere(), shell, new Vector3(0, 0.2f, 0), new Vector3(0.65f, 0.82f, 0.65f), Vector3.zero);
+                    Part(MeshFactory.Torus(0.7f, 0.07f), plate, new Vector3(0, 0.2f, 0), Vector3.one, new Vector3(20, 0, 0));
+                    Part(MeshFactory.Torus(0.55f, 0.06f), signal, new Vector3(0, 0.2f, 0), Vector3.one, new Vector3(-30, 0, 40));
                     Radius = 0.9f; Hp = 40; Tolerance = 3f; Speed = 3.5f; Hover = 1.3f; break;
             }
             halo = new GameObject("Halo"); halo.transform.SetParent(transform, false);
             halo.transform.localPosition = new Vector3(0, 1.9f, 0);
             halo.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Torus(0.45f, 0.07f);
-            halo.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(new Color(1f, 0.95f, 0.7f), 2.2f, Color.white);
+            halo.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(s.Palette.Crest, 0.85f, s.Palette.White);
             halo.SetActive(false);
             rends = GetComponentsInChildren<Renderer>(true);
             mpb = new MaterialPropertyBlock();
@@ -140,7 +148,7 @@ namespace StandingWave.Gameplay
             s.Impact(Pos.x, Pos.z, 0.7f);
             s.Vfx.Burst(Pos + Vector3.up * 0.8f, s.EnemyColor, Elite ? 40 : 22, 7f, 0.4f, 0.8f);
             s.Feel.HitStop(Elite ? 0.08f : 0.04f); s.Feel.AddTrauma(Elite ? 0.4f : 0.15f);
-            s.Popup(Pos + Vector3.up * 1.6f, "+" + ((Elite ? 25 : 10) * s.Harmony.Multiplier), new Color(1f, 0.9f, 0.6f));
+            s.Popup(Pos + Vector3.up * 1.6f, "+" + ((Elite ? 25 : 10) * s.Harmony.Multiplier), s.Palette.Crest);
             if (Elite && Mod == ModSplitting && !groupKill) { s.Enemies.SpawnAt(EnemyKind.Skitter, false, 0, Pos + Vector3.left); s.Enemies.SpawnAt(EnemyKind.Skitter, false, 0, Pos + Vector3.right); }
             if (Chorus != null) Chorus.Members.Remove(this);
             Chorus = null;
@@ -362,7 +370,7 @@ namespace StandingWave.Gameplay
         {
             var g = new GameObject("Shard"); g.transform.SetParent(root, false);
             g.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Octahedron();
-            g.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(new Color(1f, 0.85f, 0.3f), 1.6f, Color.white);
+            g.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(s.Palette.Crest, 1.2f, s.Palette.White);
             g.transform.localScale = new Vector3(0.35f, 0.5f, 0.35f);
             return new Shard { T = g.transform };
         }
@@ -388,7 +396,7 @@ namespace StandingWave.Gameplay
                 {
                     s.RunShards += sh.Value; s.Score += 5 * sh.Value;
                     s.Audio.PlaySfx(Sfx.Shard, 0.5f, 1f + Mathf.Min(0.6f, active.Count * 0.01f));
-                    s.Vfx.Burst(sh.Pos, new Color(1f, 0.9f, 0.4f), 5, 2f, 0.2f, 0.3f);
+                    s.Vfx.Burst(sh.Pos, s.Palette.Crest, 5, 2f, 0.2f, 0.3f);
                     Release(i);
                 }
             }
@@ -418,7 +426,7 @@ namespace StandingWave.Gameplay
             {
                 var g = new GameObject("Orb"); g.transform.SetParent(root, false);
                 g.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Octahedron();
-                g.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(new Color(1f, 0.25f, 0.8f), 2f, Color.white);
+                g.AddComponent<MeshRenderer>().sharedMaterial = MaterialLib.Glow(s.EnemyColor, 1f, s.Palette.White);
                 g.transform.localScale = Vector3.one * 0.7f;
                 o = new Orb { T = g.transform };
             }
@@ -442,11 +450,11 @@ namespace StandingWave.Gameplay
                 if (shatter)
                 {
                     s.Audio.PlaySfx(Sfx.Shatter, 0.4f, 1.3f);
-                    s.Vfx.Burst(o.Pos, new Color(1f, 0.4f, 0.9f), 14, 5f);
+                    s.Vfx.Burst(o.Pos, s.EnemyColor, 14, 5f);
                     s.Score += o.Life > 0 ? 3 : 0;
                     Release(i); continue;
                 }
-                if (d < 0.9f) { tun.Hurt(1); s.Vfx.Burst(o.Pos, new Color(1f, 0.4f, 0.9f), 14, 5f); Release(i); }
+                if (d < 0.9f) { tun.Hurt(1); s.Vfx.Burst(o.Pos, s.EnemyColor, 14, 5f); Release(i); }
             }
         }
 

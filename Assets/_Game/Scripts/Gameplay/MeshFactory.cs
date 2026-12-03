@@ -9,6 +9,15 @@ namespace StandingWave.Gameplay
     {
         static readonly Dictionary<string, Mesh> cache = new Dictionary<string, Mesh>();
 
+        static Mesh Primitive(string key, PrimitiveType type)
+        {
+            if (cache.TryGetValue(key, out var m)) return m;
+            var go = GameObject.CreatePrimitive(type);
+            m = go.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(go);
+            return cache[key] = m;
+        }
+
         static Mesh FromTris(string name, List<Vector3> v)
         {
             var verts = new List<Vector3>(v.Count);
@@ -45,12 +54,12 @@ namespace StandingWave.Gameplay
 
         public static Mesh Cube()
         {
-            if (cache.TryGetValue("cube", out var m)) return m;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            m = go.GetComponent<MeshFilter>().sharedMesh;
-            Object.Destroy(go);
-            return cache["cube"] = m;
+            return Primitive("cube", PrimitiveType.Cube);
         }
+
+        public static Mesh Sphere() => Primitive("sphere", PrimitiveType.Sphere);
+        public static Mesh Capsule() => Primitive("capsule", PrimitiveType.Capsule);
+        public static Mesh Cylinder() => Primitive("cylinder", PrimitiveType.Cylinder);
 
         public static Mesh Torus(float major = 0.5f, float minor = 0.06f, int seg = 28, int side = 6)
         {
@@ -77,6 +86,7 @@ namespace StandingWave.Gameplay
     {
         static Material glowTemplate, additive, wave, sky;
         static readonly Dictionary<int, Material> glowCache = new Dictionary<int, Material>();
+        static readonly Dictionary<int, Material> litCache = new Dictionary<int, Material>();
 
         static Material Load(string name, string shader)
         {
@@ -99,9 +109,35 @@ namespace StandingWave.Gameplay
             return m;
         }
 
+        public static Material Lit(Color color, float metallic = 0f, float smoothness = 0.45f, Color? emission = null)
+        {
+            int key = color.GetHashCode() * 31 + metallic.GetHashCode() * 7 + smoothness.GetHashCode() + (emission ?? Color.clear).GetHashCode() * 13;
+            if (litCache.TryGetValue(key, out var m) && m != null) return m;
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            if (shader == null) throw new System.InvalidOperationException("No supported lit shader is available.");
+            m = new Material(shader) { name = "Surface_" + litCache.Count };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            else m.color = color;
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            if (emission.HasValue)
+            {
+                m.EnableKeyword("_EMISSION");
+                if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", emission.Value);
+            }
+            litCache[key] = m;
+            return m;
+        }
+
         public static Material Additive() => additive != null ? additive : additive = Load("Additive", "StandingWave/Additive");
         public static Material WaveSurface() => wave != null ? wave : wave = new Material(Load("WaveSurface", "StandingWave/WaveSurface"));
-        public static Material Sky() => sky != null ? sky : sky = Resources.Load<Material>("Sky");
-        public static void Reset() { glowCache.Clear(); }
+        public static Material Sky()
+        {
+            if (sky != null) return sky;
+            var source = Resources.Load<Material>("Sky");
+            return sky = source != null ? new Material(source) { name = source.name + " (Runtime)" } : null;
+        }
+        public static void Reset() { glowCache.Clear(); litCache.Clear(); }
     }
 }

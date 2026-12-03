@@ -109,7 +109,7 @@ namespace StandingWave.UI
     public sealed class WaveLineGraphic : MaskableGraphic
     {
         public float Amplitude = 14f, Frequency = 3.2f, Speed = 1.6f, Thickness = 3.5f;
-        public Color Left = new Color(0.36f, 1f, 0.94f, 1f), Right = new Color(1f, 0.31f, 0.85f, 1f);
+        public Color Left = UIKit.Signal, Right = UIKit.Accent;
         const int Segs = 120;
 
         void Update() { SetVerticesDirty(); }
@@ -166,9 +166,9 @@ namespace StandingWave.UI
         Image img; float a = 1f;
         public static void Create(Transform canvas)
         {
-            var i = UIKit.Block(canvas, "Fade", Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var i = UIKit.Block(canvas, "Fade", UIKit.Panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             i.transform.SetAsLastSibling(); i.gameObject.AddComponent<UiFade>().img = i;
         }
-        void Update() { a = Mathf.MoveTowards(a, 0f, Time.unscaledDeltaTime * 1.8f); img.color = new Color(0.02f, 0.03f, 0.08f, a); if (a <= 0f) Destroy(gameObject); }
+        void Update() { a = Mathf.MoveTowards(a, 0f, Time.unscaledDeltaTime * 1.8f); var c = UIKit.Panel; c.a = a; img.color = c; if (a <= 0f) Destroy(gameObject); }
     }
 }

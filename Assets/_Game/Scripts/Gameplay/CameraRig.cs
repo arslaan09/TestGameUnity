@@ -5,14 +5,14 @@ using UnityEngine.InputSystem;
 namespace StandingWave.Gameplay
 {
     /// <summary>
-    /// Tactical chase camera: pitch ~48 deg, ~17 m back, yaw from Q/E, middle-mouse drag or right stick, look-ahead along velocity,
+    /// Tactical chase camera: pitch ~48 deg, ~15 m back, yaw from Q/E, middle-mouse drag or right stick, look-ahead along velocity,
     /// zoom-out with enemy count, trauma shake and FOV punch. (Hand-rolled instead of a Cinemachine rig: one component, no asset setup.)
     /// </summary>
     public sealed class CameraRig : MonoBehaviour
     {
         public float Yaw;
         public float Pitch = 48f;
-        public float Distance = 17f;
+        public float Distance = 15f;
         public bool Free;                 // photo mode
         public Camera Cam;
 

@@ -2,17 +2,17 @@ Shader "StandingWave/WaveSurface"
 {
     Properties
     {
-        _Trough ("Trough", Color) = (0.106, 0.165, 0.42, 1)
-        _Mid ("Mid", Color) = (0.227, 0.482, 1, 1)
-        _Crest ("Crest", Color) = (1, 0.31, 0.847, 1)
-        _White ("White Hot", Color) = (1, 0.953, 1, 1)
-        _GridColor ("Grid Color", Color) = (0.55, 0.75, 1, 1)
+        _Trough ("Trough", Color) = (0.106, 0.149, 0.176, 1)
+        _Mid ("Mid", Color) = (0.231, 0.278, 0.310, 1)
+        _Crest ("Crest", Color) = (0.914, 0.667, 0.361, 1)
+        _White ("White Hot", Color) = (0.788, 0.820, 0.831, 1)
+        _GridColor ("Grid Color", Color) = (0.455, 0.831, 0.816, 1)
         _GridSize ("Grid Size (m)", Float) = 2
         _GridWidth ("Grid Width", Float) = 0.04
-        _GridGlow ("Grid Glow", Float) = 1.2
+        _GridGlow ("Grid Glow", Float) = 0.85
         _HeightScale ("Height Scale (1/m)", Float) = 0.285
         _RimPower ("Rim Power", Float) = 3
-        _SkyTint ("Sky Reflection", Color) = (0.35, 0.3, 0.7, 1)
+        _SkyTint ("Sky Reflection", Color) = (0.063, 0.09, 0.114, 1)
     }
     SubShader
     {
@@ -65,9 +65,9 @@ Shader "StandingWave/WaveSurface"
 
             half3 Ramp(half t)
             {
-                // t: 0 deep trough .. 0.5 flat floor .. 1 high crest. The idle floor stays deep indigo;
+                // t: 0 deep trough .. 0.5 flat floor .. 1 high crest. The idle floor stays deep steel;
                 // colour only blooms where the field is displaced.
-                half3 c = _Trough.rgb * lerp(0.28, 0.7, saturate(t * 2.0));
+                half3 c = _Trough.rgb * lerp(0.45, 0.95, saturate(t * 2.0));
                 half up = saturate((t - 0.5) * 2.0);
                 c = lerp(c, _Mid.rgb, saturate(up * 2.2));
                 c = lerp(c, _Crest.rgb, saturate((up - 0.35) * 2.2));
@@ -88,12 +88,12 @@ Shader "StandingWave/WaveSurface"
                 float2 g = IN.positionWS.xz / _GridSize;
                 float2 d = abs(frac(g - 0.5) - 0.5) / fwidth(g);
                 float line1 = 1.0 - saturate(min(d.x, d.y) / (_GridWidth * 40.0));
-                col += _GridColor.rgb * line1 * (0.10 + energy * _GridGlow * 3.0);
+                col += _GridColor.rgb * line1 * (0.045 + energy * _GridGlow * 1.6);
 
                 // crest rim + faint sky reflection
                 half fres = pow(1.0 - saturate(dot(n, v)), _RimPower);
-                col += _SkyTint.rgb * fres * 0.6;
-                col += _Crest.rgb * fres * saturate(t - 0.5) * 2.0;
+                col += _SkyTint.rgb * fres * 0.38;
+                col += _Crest.rgb * fres * saturate(t - 0.5) * 1.2;
 
                 col = MixFog(col, IN.fogFactor);
                 return half4(col, 1);

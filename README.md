@@ -2,7 +2,10 @@
 
 A 3D arena roguelite where the floor is a real-time wave simulation. You are the **Tuner**: stomp, chime and dash to send ripples across a glowing crystal lattice. Ripples bounce off walls, bend around pillars and add together where they meet, so you launch, surf and shatter the **Dissonants** by aiming interference instead of bullets, and every impact plays a note of a procedural soundtrack.
 
-Everything is generated in code: meshes, shaders, UI, particles and **all audio**. No external art, audio or fonts.
+Meshes, shaders, UI, particles and **all audio** are generated in code; there are no imported character, environment, audio or font assets.
+
+## Visual direction
+Grounded cinematic sci-fi: an industrial resonance-containment chamber, a practical field suit, and restrained energy effects. The default palette is deep steel `#10171D`, deck `#1B262D`, alloy `#3B474F`, ceramic `#C9D1D4`, amber `#E9AA5C`, and signal teal `#74D4D0`. Cool haze and soft overhead light balance the amber warning lamps. All visible colors and materials are generated procedurally; the look is intentionally stylized rather than photorealistic.
 
 ## Play
 Runs are about 12-15 minutes: ten Movements, one boss (The Discord), a tuning pick between Movements, instant restart, and a Daily Seed. Spend Shards in the Studio on palettes, starting tunings and Dissonance heat.

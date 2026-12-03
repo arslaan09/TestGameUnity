@@ -85,9 +85,9 @@ namespace StandingWave.Gameplay
 
         void ApplyGrade(int idx)
         {
-            Color[] g = { Color.white, new Color(0.95f, 1f, 1f), new Color(1f, 0.95f, 1f), new Color(1f, 0.9f, 0.95f), new Color(0.9f, 1f, 0.95f),
-                          new Color(1f, 0.9f, 0.85f), new Color(0.85f, 0.95f, 1f), new Color(0.9f, 0.9f, 1f), new Color(1f, 0.85f, 0.95f), new Color(1f, 0.8f, 0.8f) };
-            S.Feel.SetGrade(g[Mathf.Clamp(idx - 1, 0, g.Length - 1)], 5f);
+            float progression = Mathf.InverseLerp(1f, MovementTable.All.Length, idx);
+            Color grade = Color.Lerp(S.Palette.White, S.Palette.Tuner, Mathf.Lerp(0.06f, 0.18f, progression));
+            S.Feel.SetGrade(grade, 5f);
         }
 
         public void SetTempo(double bpm) { if (S.Audio.Ready) S.Audio.SetTempo(bpm); }
@@ -268,7 +268,7 @@ namespace StandingWave.Gameplay
             System.IO.Directory.CreateDirectory(dir);
             string file = System.IO.Path.Combine(dir, "StandingWave_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
             ScreenCapture.CaptureScreenshot(file, 2);
-            S.Popup(S.Tuner.Pos + Vector3.up * 3f, "Screenshot saved", Color.white);
+            S.Popup(S.Tuner.Pos + Vector3.up * 3f, "Screenshot saved", S.Palette.White);
         }
 
         public string ShareText() =>
