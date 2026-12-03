@@ -73,7 +73,7 @@ namespace StandingWave.Core
             baseDamping = damping;
         }
 
-        public void SetReflectGain(float g) => reflectGain = g;
+        public void SetReflectGain(float g) => reflectGain = Math.Min(1f, g); // >1 would be unstable at walls
 
         public int Index(int i, int j) => j * Cells + i;
 

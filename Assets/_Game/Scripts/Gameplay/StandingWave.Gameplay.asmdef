@@ -1,7 +1,7 @@
 {
   "name": "StandingWave.Gameplay",
   "rootNamespace": "StandingWave.Gameplay",
-  "references": ["StandingWave.Core","Unity.Mathematics","Unity.Cinemachine","Unity.InputSystem"],
+  "references": ["StandingWave.Core","StandingWave.Audio","Unity.Mathematics","Unity.InputSystem","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

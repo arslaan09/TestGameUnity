@@ -1,7 +1,7 @@
 {
   "name": "StandingWave.Tests.EditMode",
   "rootNamespace": "StandingWave.Tests",
-  "references": ["StandingWave.Core","StandingWave.Gameplay","UnityEngine.TestRunner","UnityEditor.TestRunner"],
+  "references": ["StandingWave.Core","StandingWave.Gameplay","StandingWave.Audio","UnityEngine.TestRunner","UnityEditor.TestRunner"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "overrideReferences": true,
