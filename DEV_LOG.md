@@ -22,3 +22,28 @@
 - Perf budget (< 1.0 ms sim+mesh at 96x96): in the Editor a step costs ~0.17 ms and sim+mesh averages ~1.1 ms/frame (Mono + NativeArray safety checks). Re-measure in an IL2CPP release build in M9; move to Burst/Jobs only if needed.
 - Visuals not yet eyeballed (no screenshots taken): open Scenes/WaveLab, press Play, click to fire emitters.
 - `ForEachNear` uses a lambda: emitters allocate a little per call (not per frame). Replace before M7 if the profiler flags it.
+
+## M2-M9 (built in one pass)
+Decisions and deviations from the spec:
+- Camera is a hand-rolled chase rig (`CameraRig`), not a Cinemachine rig. The package is installed but unused.
+- Tunings are code-defined (`TuningCatalog`), not ScriptableObjects. Only `WaveConfig` is an SO.
+- Echo Chamber reduces the rim sponge absorption instead of amplifying reflections (a reflection gain > 1 is unstable at walls; `SetReflectGain` clamps at 1).
+- Counterpoint approximates "two different wave sources": two different action kinds fired within 0.5 s.
+- Music loops are 4 bars (not 8) at 96 BPM; per-Movement tempo changes `AudioSource.pitch` (so pitch shifts with tempo).
+- UI is uGUI with the built-in font and procedurally generated sprites (`UISkin`): rounded panels, outlines, glows, crystals, an animated wave ribbon.
+- Slam ring thickness is 0.6 (spec 0.9 gave weak kills). Contact radius, Movement 1 enemy speed (x0.75), Siren orb speed (4.5) and a +1 heal on each Movement clear are playtest tunings (spec: "no passive regen"; the clear heal is a design addition).
+- Boss HP 600; exposure damage 18 + 6 x surface velocity per second while the shield is down.
+
+Bug found by tests: `BossDiscord` created its `MaterialPropertyBlock` in a field initializer, which was null at runtime (about 2000 NREs in the boss Movement). Now created lazily.
+
+Verification done:
+- 21 EditMode tests and 2 PlayMode tests pass (PlayMode: boot to menu; a scripted bot clears Movement 1, the tuning pick opens, Movement 2 starts, no error logs).
+- The scripted bot with god mode reached and finished the boss (all 3 phases, tempo change, Won state) with zero console errors.
+- macOS Mono player builds (77 MB) and runs headless with no exceptions in its log.
+
+## Known gaps (not done, not verified)
+- **Balance is unproven.** The scripted bot (no dash, no counterpulse, no tuning knowledge) clears Movement 1 but dies in Movement 2-3. No real playtest and no 200-run balance bot exist, so the "die in Movements 3-6 / one in five clears Movement 10" targets are untested.
+- **Performance is unmeasured in a release build.** Editor numbers only: one wave step 0.17 ms; sim + mesh update about 1.1 ms/frame (budget 1.0). No 80-enemy 60 FPS test, no GC-allocation audit (emitters allocate small lambdas; some per-frame struct copies).
+- **Not built:** Windows x64 and IL2CPP builds (modules not installed), WebGL, macOS zip, app icon, key rebinding, resolution list beyond cycling, localisation table, gamepad haptics beyond a rumble pulse.
+- **Never played by a human by me.** I looked at screenshots of the menu and HUD, but not at moment-to-moment feel (surf, launch, perfect-beat timing, audio mix).
+- The game still links the Unity Cloud packages scaffolded by `unity projects create` (anonymous sign-in runs at startup). See PRIVACY.md.
