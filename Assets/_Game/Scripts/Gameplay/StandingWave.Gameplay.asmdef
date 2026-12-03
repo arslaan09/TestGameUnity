@@ -1,0 +1,9 @@
+{
+  "name": "StandingWave.Gameplay",
+  "rootNamespace": "StandingWave.Gameplay",
+  "references": ["StandingWave.Core","Unity.Mathematics","Unity.Cinemachine","Unity.InputSystem"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

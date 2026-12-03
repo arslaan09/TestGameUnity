@@ -1,0 +1,9 @@
+{
+  "name": "StandingWave.Core",
+  "rootNamespace": "StandingWave.Core",
+  "references": ["Unity.Mathematics"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "StandingWave.Tests.EditMode",
+  "rootNamespace": "StandingWave.Tests",
+  "references": ["StandingWave.Core","StandingWave.Gameplay","UnityEngine.TestRunner","UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

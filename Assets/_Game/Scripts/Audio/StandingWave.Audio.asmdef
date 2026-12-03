@@ -1,0 +1,9 @@
+{
+  "name": "StandingWave.Audio",
+  "rootNamespace": "StandingWave.Audio",
+  "references": ["StandingWave.Core"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

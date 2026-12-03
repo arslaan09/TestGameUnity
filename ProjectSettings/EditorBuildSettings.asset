@@ -6,7 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/_Game/Scenes/Boot.unity
+    guid: a153f497ebd94469baee6371ec310d8c
+  - enabled: 1
+    path: Assets/_Game/Scenes/Menu.unity
+    guid: e99371499327447c0b8767dca19abcc0
+  - enabled: 1
+    path: Assets/_Game/Scenes/Game.unity
+    guid: 0468a554b5e4a44aeaef0f3b45096845
+  - enabled: 1
+    path: Assets/_Game/Scenes/WaveLab.unity
+    guid: b8c0500605c474625b446fdeac563844
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

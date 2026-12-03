@@ -1,0 +1,9 @@
+{
+  "name": "StandingWave.Editor",
+  "rootNamespace": "StandingWave.Editor",
+  "references": ["StandingWave.Core","StandingWave.Gameplay","StandingWave.UI","StandingWave.Audio","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

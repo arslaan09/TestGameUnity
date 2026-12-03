@@ -1,0 +1,9 @@
+{
+  "name": "StandingWave.UI",
+  "rootNamespace": "StandingWave.UI",
+  "references": ["StandingWave.Core","StandingWave.Gameplay","Unity.InputSystem"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}
