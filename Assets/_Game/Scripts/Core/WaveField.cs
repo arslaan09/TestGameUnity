@@ -317,18 +317,30 @@ namespace StandingWave.Core
             float clamp = heightClamp;
             float gain = reflectGain;
 
+            bool[] sol = solid;
+            float[] h0 = H, v0 = V;
             for (int j = 0; j < n; j++)
             {
                 int row = j * n;
+                bool edgeRow = j == 0 || j == n - 1;
                 for (int i = 0; i < n; i++)
                 {
                     int k = row + i;
-                    if (solid[k]) continue;
-                    float hc = H[k];
-                    float sum = Neighbour(i - 1, j, hc, gain) + Neighbour(i + 1, j, hc, gain)
-                              + Neighbour(i, j - 1, hc, gain) + Neighbour(i, j + 1, hc, gain);
-                    float lap = sum - 4f * hc;
-                    V[k] += k2 * lap * dt;
+                    if (sol[k]) continue;
+                    float hc = h0[k];
+                    float sum;
+                    if (edgeRow || i == 0 || i == n - 1)
+                    {
+                        sum = Neighbour(i - 1, j, hc, gain) + Neighbour(i + 1, j, hc, gain)
+                            + Neighbour(i, j - 1, hc, gain) + Neighbour(i, j + 1, hc, gain);
+                    }
+                    else
+                    {
+                        float refl = hc * gain;
+                        sum = (sol[k - 1] ? refl : h0[k - 1]) + (sol[k + 1] ? refl : h0[k + 1])
+                            + (sol[k - n] ? refl : h0[k - n]) + (sol[k + n] ? refl : h0[k + n]);
+                    }
+                    v0[k] += k2 * (sum - 4f * hc) * dt;
                 }
             }
             for (int k = 0; k < V.Length; k++)
